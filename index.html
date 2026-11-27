@@ -45,7 +45,7 @@
         <div class="summary-main">
           <div>
             <div class="summary-label">Итого за день</div>
-            <div class="summary-total" id="dayTotal">0 ₽</div>
+            <div class="summary-total" id="dayTotal">0 €</div>
           </div>
           <div class="summary-chevron" aria-hidden="true">▾</div>
         </div>
@@ -54,17 +54,17 @@
             <div class="breakdown-item">
               <span class="dot dot-cash"></span>
               <span>Нал</span>
-              <strong id="dayCash">0 ₽</strong>
+              <strong id="dayCash">0 €</strong>
             </div>
             <div class="breakdown-item">
               <span class="dot dot-card"></span>
               <span>Безнал</span>
-              <strong id="dayCard">0 ₽</strong>
+              <strong id="dayCard">0 €</strong>
             </div>
             <div class="breakdown-item">
               <span class="dot dot-tip"></span>
               <span>Чай</span>
-              <strong id="dayTip">0 ₽</strong>
+              <strong id="dayTip">0 €</strong>
             </div>
           </div>
         </div>
@@ -104,8 +104,8 @@
             type="number"
             id="inputAmount"
             class="field field-amount"
-            placeholder="Сумма, ₽"
-            inputmode="numeric"
+            placeholder="Сумма, €"
+            inputmode="decimal"
             min="0"
             step="any"
           />
@@ -113,8 +113,8 @@
             type="number"
             id="inputTip"
             class="field field-tip"
-            placeholder="Чай, ₽"
-            inputmode="numeric"
+            placeholder="Чай, €"
+            inputmode="decimal"
             min="0"
             step="any"
           />
@@ -144,7 +144,7 @@
         <div class="summary-main">
           <div>
             <div class="summary-label">Итого за неделю</div>
-            <div class="summary-total" id="weekTotal">0 ₽</div>
+            <div class="summary-total" id="weekTotal">0 €</div>
           </div>
           <div class="summary-chevron" aria-hidden="true">▾</div>
         </div>
@@ -153,17 +153,17 @@
             <div class="breakdown-item">
               <span class="dot dot-cash"></span>
               <span>Нал</span>
-              <strong id="weekCash">0 ₽</strong>
+              <strong id="weekCash">0 €</strong>
             </div>
             <div class="breakdown-item">
               <span class="dot dot-card"></span>
               <span>Безнал</span>
-              <strong id="weekCard">0 ₽</strong>
+              <strong id="weekCard">0 €</strong>
             </div>
             <div class="breakdown-item">
               <span class="dot dot-tip"></span>
               <span>Чай</span>
-              <strong id="weekTip">0 ₽</strong>
+              <strong id="weekTip">0 €</strong>
             </div>
           </div>
         </div>
@@ -189,7 +189,7 @@
         <div class="summary-main">
           <div>
             <div class="summary-label">Итого за месяц</div>
-            <div class="summary-total" id="monthTotal">0 ₽</div>
+            <div class="summary-total" id="monthTotal">0 €</div>
           </div>
           <div class="summary-chevron" aria-hidden="true">▾</div>
         </div>
@@ -198,17 +198,17 @@
             <div class="breakdown-item">
               <span class="dot dot-cash"></span>
               <span>Нал</span>
-              <strong id="monthCash">0 ₽</strong>
+              <strong id="monthCash">0 €</strong>
             </div>
             <div class="breakdown-item">
               <span class="dot dot-card"></span>
               <span>Безнал</span>
-              <strong id="monthCard">0 ₽</strong>
+              <strong id="monthCard">0 €</strong>
             </div>
             <div class="breakdown-item">
               <span class="dot dot-tip"></span>
               <span>Чай</span>
-              <strong id="monthTip">0 ₽</strong>
+              <strong id="monthTip">0 €</strong>
             </div>
             <div class="breakdown-meta" id="monthMeta"></div>
           </div>
@@ -251,12 +251,12 @@
         </label>
         <div class="form-row-2">
           <label class="form-label">
-            Сумма (₽)
-            <input type="number" id="editAmount" class="field" inputmode="numeric" min="0" step="any" placeholder="0" />
+            Сумма (€)
+            <input type="number" id="editAmount" class="field" inputmode="decimal" min="0" step="any" placeholder="0" />
           </label>
           <label class="form-label">
-            Чаевые (₽)
-            <input type="number" id="editTip" class="field" inputmode="numeric" min="0" step="any" placeholder="0" />
+            Чаевые (€)
+            <input type="number" id="editTip" class="field" inputmode="decimal" min="0" step="any" placeholder="0" />
           </label>
         </div>
         <div class="form-label">

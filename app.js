@@ -30,8 +30,8 @@
   }
 
   function animateTotal(el, fromVal, toVal) {
-    const start = Math.round(fromVal || 0);
-    const end = Math.round(toVal || 0);
+    const start = Number(fromVal) || 0;
+    const end = Number(toVal) || 0;
     if (start === end) {
       el.textContent = formatMoney(end);
       return;
@@ -44,7 +44,7 @@
     function frame(now) {
       const p = Math.min(1, (now - t0) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
-      const current = Math.round(start + (end - start) * eased);
+      const current = p < 1 ? start + (end - start) * eased : end;
       el.textContent = formatMoney(current);
       if (p < 1) requestAnimationFrame(frame);
     }
@@ -176,9 +176,18 @@
     return `${h}:${m}`;
   }
 
+  function parseAmount(val) {
+    const num = parseFloat(String(val || '').replace(',', '.'));
+    return Number.isFinite(num) && num > 0 ? Math.round(num * 100) / 100 : 0;
+  }
+
   function formatMoney(num) {
-    const rounded = Math.round(Number(num) || 0);
-    return rounded.toLocaleString('ru-RU') + ' ₽';
+    const val = Math.round((Number(num) || 0) * 100) / 100;
+    const hasCents = !Number.isInteger(val);
+    return val.toLocaleString('ru-RU', {
+      minimumFractionDigits: hasCents ? 2 : 0,
+      maximumFractionDigits: hasCents ? 2 : 0
+    }) + ' €';
   }
 
   function formatCompact(num) {
@@ -344,7 +353,7 @@
         if (tip > 0) {
           const tipBadge = document.createElement('span');
           tipBadge.className = 'badge badge-tip';
-          tipBadge.textContent = `+${Math.round(tip).toLocaleString('ru-RU')} чай`;
+          tipBadge.textContent = `+${formatMoney(tip)} чай`;
           badgesEl.appendChild(tipBadge);
         }
       }
@@ -422,7 +431,7 @@
 
       const sumEl = document.createElement('div');
       sumEl.className = 'week-day-sum' + (dayStats.total === 0 ? ' zero' : '');
-      sumEl.textContent = dayStats.total > 0 ? formatMoney(dayStats.total) : '0 ₽';
+      sumEl.textContent = dayStats.total > 0 ? formatMoney(dayStats.total) : '0 €';
 
       li.appendChild(left);
       li.appendChild(sumEl);
@@ -645,8 +654,8 @@
   addForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const client = inputClient.value.trim();
-    const amount = parseFloat(inputAmount.value) || 0;
-    const tip = parseFloat(inputTip.value) || 0;
+    const amount = parseAmount(inputAmount.value);
+    const tip = parseAmount(inputTip.value);
     const date = inputDate.value || selectedDate;
     const time = inputTime.value || currentTimeStr();
 
@@ -730,8 +739,8 @@
       date: editDate.value || entries[idx].date,
       time: editTime.value || entries[idx].time,
       client: editClient.value.trim(),
-      amount: Math.max(0, parseFloat(editAmount.value) || 0),
-      tip: Math.max(0, parseFloat(editTip.value) || 0),
+      amount: parseAmount(editAmount.value),
+      tip: parseAmount(editTip.value),
       method: editMethod
     };
     saveEntries();
