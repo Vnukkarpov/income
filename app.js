@@ -19,6 +19,37 @@
   let addMethod = 'cash';
   let editMethod = 'cash';
   let toastTimer = null;
+  let lastAddedId = null;
+  let lastDayTotal = 0;
+  let daySlideDir = null;
+
+  function haptic(ms = 8) {
+    if (navigator.vibrate) {
+      try { navigator.vibrate(ms); } catch {}
+    }
+  }
+
+  function animateTotal(el, fromVal, toVal) {
+    const start = Math.round(fromVal || 0);
+    const end = Math.round(toVal || 0);
+    if (start === end) {
+      el.textContent = formatMoney(end);
+      return;
+    }
+    const duration = 260;
+    const t0 = performance.now();
+    el.classList.add('bump');
+    setTimeout(() => el.classList.remove('bump'), 260);
+
+    function frame(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const current = Math.round(start + (end - start) * eased);
+      el.textContent = formatMoney(current);
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
 
   // DOM
   const tabs = document.querySelectorAll('.tab');
@@ -40,8 +71,10 @@
 
   // Быстрый ввод
   const addForm = document.getElementById('addForm');
+  const addSubmitBtn = addForm.querySelector('.add-submit');
   const inputClient = document.getElementById('inputClient');
   const inputTime = document.getElementById('inputTime');
+  const inputTimeBtn = document.getElementById('inputTimeBtn');
   const inputDate = document.getElementById('inputDate');
   const inputDateLabel = document.getElementById('inputDateLabel');
   const inputAmount = document.getElementById('inputAmount');
@@ -73,11 +106,22 @@
   const editId = document.getElementById('editId');
   const editDate = document.getElementById('editDate');
   const editTime = document.getElementById('editTime');
+  const editTimeBtn = document.getElementById('editTimeBtn');
   const editClient = document.getElementById('editClient');
   const editAmount = document.getElementById('editAmount');
   const editTip = document.getElementById('editTip');
   const editPayBtns = document.querySelectorAll('#editPayToggle .pay-btn');
   const deleteEntryBtn = document.getElementById('deleteEntryBtn');
+
+  // Модалка 24ч пикера времени
+  const timePickerModal = document.getElementById('timePickerModal');
+  const wheelHours = document.getElementById('wheelHours');
+  const wheelMinutes = document.getElementById('wheelMinutes');
+  const timePickerDoneBtn = document.getElementById('timePickerDoneBtn');
+  const timePickerNowBtn = document.getElementById('timePickerNowBtn');
+  let timePickerCallback = null;
+  let pickerHour = 12;
+  let pickerMinute = 0;
 
   // Модалка бэкапа
   const backupModal = document.getElementById('backupModal');
@@ -208,6 +252,18 @@
     inputDateLabel.textContent = formatShortChipDate(dateStr);
   }
 
+  function setQuickTime(val) {
+    const clean = val || currentTimeStr();
+    inputTime.value = clean;
+    inputTimeBtn.textContent = clean;
+  }
+
+  function setEditTime(val) {
+    const clean = val || '12:00';
+    editTime.value = clean;
+    editTimeBtn.textContent = clean;
+  }
+
   function renderDay() {
     const today = toDateStr(new Date());
     dayTitle.textContent = formatDayTitle(selectedDate);
@@ -215,7 +271,7 @@
 
     syncQuickDate(selectedDate);
     if (!inputTime.value) {
-      inputTime.value = currentTimeStr();
+      setQuickTime(currentTimeStr());
     }
 
     const list = entries
@@ -223,21 +279,36 @@
       .sort((a, b) => (a.time || '').localeCompare(b.time || '') || (a.createdAt || 0) - (b.createdAt || 0));
 
     const stats = sumStats(list);
-    dayTotal.textContent = formatMoney(stats.total);
+    if (lastAddedId) {
+      animateTotal(dayTotal, lastDayTotal, stats.total);
+    } else {
+      dayTotal.textContent = formatMoney(stats.total);
+    }
+    lastDayTotal = stats.total;
     dayCash.textContent = formatMoney(stats.cash);
     dayCard.textContent = formatMoney(stats.card);
     dayTip.textContent = formatMoney(stats.tip);
 
+    dayEntriesEl.classList.remove('slide-left', 'slide-right');
+    if (daySlideDir) {
+      void dayEntriesEl.offsetWidth;
+      dayEntriesEl.classList.add(daySlideDir === 'left' ? 'slide-left' : 'slide-right');
+      daySlideDir = null;
+    }
+
     dayEntriesEl.innerHTML = '';
     dayEmptyEl.classList.toggle('hidden', list.length > 0);
 
+    let newCardEl = null;
     for (const item of list) {
       const li = document.createElement('li');
       const amount = Number(item.amount) || 0;
       const tip = Number(item.tip) || 0;
       const isPlan = amount === 0 && tip === 0;
+      const isNew = item.id === lastAddedId;
 
-      li.className = 'entry-card' + (isPlan ? ' is-plan' : '');
+      li.className = 'entry-card' + (isPlan ? ' is-plan' : '') + (isNew ? ' is-new' : '');
+      if (isNew) newCardEl = li;
       li.dataset.id = item.id;
 
       const timeEl = document.createElement('div');
@@ -288,6 +359,11 @@
       li.addEventListener('click', () => openEditModal(item.id));
       dayEntriesEl.appendChild(li);
     }
+
+    if (newCardEl) {
+      newCardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    lastAddedId = null;
   }
 
   function renderWeek() {
@@ -464,13 +540,17 @@
   }
 
   tabs.forEach((btn) => {
-    btn.addEventListener('click', () => switchView(btn.dataset.view));
+    btn.addEventListener('click', () => {
+      haptic(6);
+      switchView(btn.dataset.view);
+    });
   });
 
   // --- Раскрытие карточек Итого ---
   ['daySummaryCard', 'weekSummaryCard', 'monthSummaryCard'].forEach((id) => {
     const card = document.getElementById(id);
     const toggle = () => {
+      haptic(6);
       const expanded = card.classList.toggle('expanded');
       card.setAttribute('aria-expanded', String(expanded));
     };
@@ -485,14 +565,19 @@
 
   // --- Навигация по датам ---
   document.getElementById('dayPrev').addEventListener('click', () => {
+    haptic(6);
+    daySlideDir = 'right';
     selectedDate = addDays(selectedDate, -1);
     renderDay();
   });
   document.getElementById('dayNext').addEventListener('click', () => {
+    haptic(6);
+    daySlideDir = 'left';
     selectedDate = addDays(selectedDate, 1);
     renderDay();
   });
   dayTodayBtn.addEventListener('click', () => {
+    haptic(6);
     selectedDate = toDateStr(new Date());
     renderDay();
   });
@@ -535,6 +620,8 @@
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      haptic(6);
+      daySlideDir = dx < 0 ? 'left' : 'right';
       selectedDate = addDays(selectedDate, dx < 0 ? 1 : -1);
       renderDay();
     }
@@ -549,6 +636,7 @@
 
   addPayBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
+      haptic(6);
       addMethod = btn.dataset.method;
       addPayBtns.forEach((b) => b.classList.toggle('active', b === btn));
     });
@@ -563,13 +651,18 @@
     const time = inputTime.value || currentTimeStr();
 
     if (!client && amount === 0 && tip === 0) {
+      haptic(18);
+      addForm.classList.remove('shake');
+      void addForm.offsetWidth;
+      addForm.classList.add('shake');
       inputAmount.focus();
       showToast('Введите клиента или сумму');
       return;
     }
 
+    const newId = createId();
     entries.push({
-      id: createId(),
+      id: newId,
       date,
       time,
       client,
@@ -579,17 +672,25 @@
       createdAt: Date.now()
     });
     saveEntries();
+    haptic(12);
+
+    addSubmitBtn.textContent = '✓ Добавлено';
+    addSubmitBtn.classList.add('added');
+    setTimeout(() => {
+      addSubmitBtn.textContent = '+ Добавить';
+      addSubmitBtn.classList.remove('added');
+    }, 650);
 
     inputClient.value = '';
     inputAmount.value = '';
     inputTip.value = '';
-    inputTime.value = currentTimeStr();
+    setQuickTime(currentTimeStr());
 
     if (date !== selectedDate) {
       showToast(`Добавлено на ${formatShortChipDate(date)}`);
       syncQuickDate(selectedDate);
     } else {
-      showToast('Запись добавлена');
+      lastAddedId = newId;
     }
     renderDay();
   });
@@ -601,7 +702,7 @@
 
     editId.value = item.id;
     editDate.value = item.date;
-    editTime.value = item.time || '12:00';
+    setEditTime(item.time || '12:00');
     editClient.value = item.client || '';
     editAmount.value = item.amount ? String(item.amount) : '';
     editTip.value = item.tip ? String(item.tip) : '';
@@ -710,6 +811,93 @@
     }
   });
 
+  // --- 24-часовой пикер времени (два колёсика) ---
+  const WHEEL_ITEM_H = 44;
+
+  function buildWheel(container, max, onChange) {
+    container.innerHTML = '';
+    for (let i = 0; i < max; i++) {
+      const div = document.createElement('div');
+      div.className = 'wheel-item';
+      div.textContent = String(i).padStart(2, '0');
+      div.dataset.val = String(i);
+      div.addEventListener('click', () => {
+        container.scrollTo({ top: i * WHEEL_ITEM_H, behavior: 'smooth' });
+      });
+      container.appendChild(div);
+    }
+
+    let rafId = null;
+    let lastIdx = -1;
+    container.addEventListener('scroll', () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const idx = Math.max(0, Math.min(max - 1, Math.round(container.scrollTop / WHEEL_ITEM_H)));
+        if (idx !== lastIdx) {
+          if (lastIdx !== -1) haptic(4);
+          lastIdx = idx;
+          highlightWheel(container, idx);
+          onChange(idx);
+        }
+      });
+    }, { passive: true });
+  }
+
+  function highlightWheel(container, activeIdx) {
+    const items = container.children;
+    for (let i = 0; i < items.length; i++) {
+      items[i].classList.toggle('active', i === activeIdx);
+    }
+  }
+
+  function scrollWheelTo(container, idx, smooth) {
+    const target = idx * WHEEL_ITEM_H;
+    if (smooth) {
+      container.scrollTo({ top: target, behavior: 'smooth' });
+    } else {
+      container.scrollTop = target;
+    }
+    highlightWheel(container, idx);
+  }
+
+  buildWheel(wheelHours, 24, (h) => { pickerHour = h; });
+  buildWheel(wheelMinutes, 60, (m) => { pickerMinute = m; });
+
+  function openTimePicker(initialStr, onSelect) {
+    const parts = (initialStr || currentTimeStr()).split(':');
+    pickerHour = Math.max(0, Math.min(23, parseInt(parts[0], 10) || 0));
+    pickerMinute = Math.max(0, Math.min(59, parseInt(parts[1], 10) || 0));
+    timePickerCallback = onSelect;
+    timePickerModal.classList.remove('hidden');
+
+    requestAnimationFrame(() => {
+      scrollWheelTo(wheelHours, pickerHour, false);
+      scrollWheelTo(wheelMinutes, pickerMinute, false);
+    });
+  }
+
+  inputTimeBtn.addEventListener('click', () => {
+    openTimePicker(inputTime.value, (val) => setQuickTime(val));
+  });
+
+  editTimeBtn.addEventListener('click', () => {
+    openTimePicker(editTime.value, (val) => setEditTime(val));
+  });
+
+  timePickerNowBtn.addEventListener('click', () => {
+    const now = new Date();
+    pickerHour = now.getHours();
+    pickerMinute = now.getMinutes();
+    scrollWheelTo(wheelHours, pickerHour, true);
+    scrollWheelTo(wheelMinutes, pickerMinute, true);
+  });
+
+  timePickerDoneBtn.addEventListener('click', () => {
+    const val = `${String(pickerHour).padStart(2, '0')}:${String(pickerMinute).padStart(2, '0')}`;
+    if (timePickerCallback) timePickerCallback(val);
+    timePickerModal.classList.add('hidden');
+  });
+
   // Закрытие модалок
   document.querySelectorAll('[data-close]').forEach((el) => {
     el.addEventListener('click', () => {
@@ -720,8 +908,16 @@
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.remove('hidden');
+    requestAnimationFrame(() => toastEl.classList.add('visible'));
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2200);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('visible');
+      setTimeout(() => {
+        if (!toastEl.classList.contains('visible')) {
+          toastEl.classList.add('hidden');
+        }
+      }, 220);
+    }, 2000);
   }
 
   // Регистрация Service Worker для оффлайн-работы
@@ -732,6 +928,6 @@
   }
 
   // Старт
-  inputTime.value = currentTimeStr();
+  setQuickTime(currentTimeStr());
   render();
 })();

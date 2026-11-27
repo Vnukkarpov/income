@@ -50,20 +50,22 @@
           <div class="summary-chevron" aria-hidden="true">▾</div>
         </div>
         <div class="summary-breakdown">
-          <div class="breakdown-item">
-            <span class="dot dot-cash"></span>
-            <span>Нал</span>
-            <strong id="dayCash">0 ₽</strong>
-          </div>
-          <div class="breakdown-item">
-            <span class="dot dot-card"></span>
-            <span>Безнал</span>
-            <strong id="dayCard">0 ₽</strong>
-          </div>
-          <div class="breakdown-item">
-            <span class="dot dot-tip"></span>
-            <span>Чай</span>
-            <strong id="dayTip">0 ₽</strong>
+          <div class="summary-breakdown-inner">
+            <div class="breakdown-item">
+              <span class="dot dot-cash"></span>
+              <span>Нал</span>
+              <strong id="dayCash">0 ₽</strong>
+            </div>
+            <div class="breakdown-item">
+              <span class="dot dot-card"></span>
+              <span>Безнал</span>
+              <strong id="dayCard">0 ₽</strong>
+            </div>
+            <div class="breakdown-item">
+              <span class="dot dot-tip"></span>
+              <span>Чай</span>
+              <strong id="dayTip">0 ₽</strong>
+            </div>
           </div>
         </div>
       </div>
@@ -85,41 +87,44 @@
             placeholder="Клиент"
             maxlength="60"
           />
-          <input
-            type="time"
-            id="inputTime"
-            class="field field-time"
+          <button
+            type="button"
+            id="inputTimeBtn"
+            class="field field-time-btn"
             aria-label="Время"
-          />
+          >12:00</button>
+          <input type="hidden" id="inputTime" value="12:00" />
           <label class="date-chip" title="Дата записи">
             <span id="inputDateLabel">Сегодня</span>
             <input type="date" id="inputDate" aria-label="Дата записи" />
           </label>
         </div>
-        <div class="quick-row">
+        <div class="quick-row quick-row-money">
           <input
             type="number"
             id="inputAmount"
             class="field field-amount"
-            placeholder="Сумма"
+            placeholder="Сумма, ₽"
             inputmode="numeric"
             min="0"
             step="any"
           />
-          <div class="pay-toggle" role="group" aria-label="Способ оплаты">
-            <button type="button" class="pay-btn active" data-method="cash">Нал</button>
-            <button type="button" class="pay-btn" data-method="card">Безнал</button>
-          </div>
           <input
             type="number"
             id="inputTip"
             class="field field-tip"
-            placeholder="Чай"
+            placeholder="Чай, ₽"
             inputmode="numeric"
             min="0"
             step="any"
           />
-          <button type="submit" class="add-submit" aria-label="Добавить запись">+</button>
+        </div>
+        <div class="quick-row quick-row-actions">
+          <div class="pay-toggle pay-toggle-quick" role="group" aria-label="Способ оплаты">
+            <button type="button" class="pay-btn active" data-method="cash">Наличка</button>
+            <button type="button" class="pay-btn" data-method="card">Безнал</button>
+          </div>
+          <button type="submit" class="add-submit" aria-label="Добавить запись">+ Добавить</button>
         </div>
       </form>
     </section>
@@ -144,20 +149,22 @@
           <div class="summary-chevron" aria-hidden="true">▾</div>
         </div>
         <div class="summary-breakdown">
-          <div class="breakdown-item">
-            <span class="dot dot-cash"></span>
-            <span>Нал</span>
-            <strong id="weekCash">0 ₽</strong>
-          </div>
-          <div class="breakdown-item">
-            <span class="dot dot-card"></span>
-            <span>Безнал</span>
-            <strong id="weekCard">0 ₽</strong>
-          </div>
-          <div class="breakdown-item">
-            <span class="dot dot-tip"></span>
-            <span>Чай</span>
-            <strong id="weekTip">0 ₽</strong>
+          <div class="summary-breakdown-inner">
+            <div class="breakdown-item">
+              <span class="dot dot-cash"></span>
+              <span>Нал</span>
+              <strong id="weekCash">0 ₽</strong>
+            </div>
+            <div class="breakdown-item">
+              <span class="dot dot-card"></span>
+              <span>Безнал</span>
+              <strong id="weekCard">0 ₽</strong>
+            </div>
+            <div class="breakdown-item">
+              <span class="dot dot-tip"></span>
+              <span>Чай</span>
+              <strong id="weekTip">0 ₽</strong>
+            </div>
           </div>
         </div>
       </div>
@@ -187,22 +194,24 @@
           <div class="summary-chevron" aria-hidden="true">▾</div>
         </div>
         <div class="summary-breakdown">
-          <div class="breakdown-item">
-            <span class="dot dot-cash"></span>
-            <span>Нал</span>
-            <strong id="monthCash">0 ₽</strong>
+          <div class="summary-breakdown-inner">
+            <div class="breakdown-item">
+              <span class="dot dot-cash"></span>
+              <span>Нал</span>
+              <strong id="monthCash">0 ₽</strong>
+            </div>
+            <div class="breakdown-item">
+              <span class="dot dot-card"></span>
+              <span>Безнал</span>
+              <strong id="monthCard">0 ₽</strong>
+            </div>
+            <div class="breakdown-item">
+              <span class="dot dot-tip"></span>
+              <span>Чай</span>
+              <strong id="monthTip">0 ₽</strong>
+            </div>
+            <div class="breakdown-meta" id="monthMeta"></div>
           </div>
-          <div class="breakdown-item">
-            <span class="dot dot-card"></span>
-            <span>Безнал</span>
-            <strong id="monthCard">0 ₽</strong>
-          </div>
-          <div class="breakdown-item">
-            <span class="dot dot-tip"></span>
-            <span>Чай</span>
-            <strong id="monthTip">0 ₽</strong>
-          </div>
-          <div class="breakdown-meta" id="monthMeta"></div>
         </div>
       </div>
 
@@ -232,7 +241,8 @@
           </label>
           <label class="form-label">
             Время
-            <input type="time" id="editTime" class="field" required />
+            <button type="button" id="editTimeBtn" class="field field-time-btn field-time-btn-full">12:00</button>
+            <input type="hidden" id="editTime" value="12:00" />
           </label>
         </div>
         <label class="form-label">
@@ -282,6 +292,27 @@
           Восстановить из файла (.json)
           <input type="file" id="importInput" accept="application/json,.json" hidden />
         </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка выбора времени 24ч (два колёсика) -->
+  <div id="timePickerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="timePickerTitle">
+    <div class="modal-backdrop" data-close="timePickerModal"></div>
+    <div class="modal-sheet time-picker-sheet">
+      <div class="modal-header">
+        <h2 id="timePickerTitle">Время (24ч)</h2>
+        <button type="button" id="timePickerNowBtn" class="today-pill">Сейчас</button>
+      </div>
+      <div class="wheel-picker">
+        <div class="wheel-highlight" aria-hidden="true"></div>
+        <div class="wheel-col" id="wheelHours" aria-label="Часы"></div>
+        <div class="wheel-sep" aria-hidden="true">:</div>
+        <div class="wheel-col" id="wheelMinutes" aria-label="Минуты"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close="timePickerModal">Отмена</button>
+        <button type="button" id="timePickerDoneBtn" class="btn btn-primary">Готово</button>
       </div>
     </div>
   </div>
